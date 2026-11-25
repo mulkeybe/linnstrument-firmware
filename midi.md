@@ -117,7 +117,7 @@ words, and the named values are written as `n: label` pairs in parentheses.
 | 36   | 0-10  | Split Left Octave (0: -5, 1: -4, 2: -3, 3: -2, 4: -1, 5: 0, 6: +1, 7: +2, 8: +3, 9: +4, 10: +5)
 | 37   | 0-14  | Split Left Transpose Pitch (0-6: -7 to -1, 7: 0, 8-14: +1 to +7)
 | 38   | 0-14  | Split Left Transpose Lights (0-6: -7 to -1, 7: 0, 8-14: +1 to +7)
-| 39   | 0-2   | Split Left MIDI Expression For Y (0: Poly Aftertouch, 1: Channel Aftertouch, 2: CC defined in #25) 
+| 39   | 0-2   | Split Left MIDI Expression For Y (0: Poly Aftertouch, 1: Channel Aftertouch, 2: CC defined in #25; a query answers 3 for it unless that CC is 1)
 | 40   | 0-128 | Split Left MIDI CC For Fader 1 (0-127: CC, 128: Channel Aftertouch) 
 | 41   | 0-128 | Split Left MIDI CC For Fader 2 (0-127: CC, 128: Channel Aftertouch) 
 | 42   | 0-128 | Split Left MIDI CC For Fader 3 (0-127: CC, 128: Channel Aftertouch) 
@@ -145,6 +145,7 @@ words, and the named values are written as `n: label` pairs in parentheses.
 | 64   | 1     | Split Left Sequencer Next Pattern
 | 65   | 0-3   | Split Left Sequencer Select Pattern Number
 | 66   | 1     | Split Left Sequencer Toggle Mute
+| 67   | 0-2   | Split Left Channel Aftertouch Source For Z (0: Last Touch, 1: First Touch, 2: Highest Pressure)
 | 100  | 0-2   | Split Right MIDI Mode (0: One Channel, 1: Channel Per Note, 2: Channel Per Row)
 | 101  | 1-16  | Split Right MIDI Main Channel
 | 102  | 0-1   | Split Right MIDI Per Note Channel 1 (0: Off, 1: On)
@@ -184,7 +185,7 @@ words, and the named values are written as `n: label` pairs in parentheses.
 | 136  | 0-10  | Split Right Octave (0: -5, 1: -4, 2: -3, 3: -2, 4: -1, 5: 0, 6: +1, 7: +2, 8: +3, 9: +4, 10: +5)
 | 137  | 0-14  | Split Right Transpose Pitch (0-6: -7 to -1, 7: 0, 8-14: +1 to +7)
 | 138  | 0-14  | Split Right Transpose Lights (0-6: -7 to -1, 7: 0, 8-14: +1 to +7)
-| 139  | 0-2   | Split Right MIDI Expression For Y (0: Poly Aftertouch, 1: Channel Aftertouch, 2: CC defined in #125) 
+| 139  | 0-2   | Split Right MIDI Expression For Y (0: Poly Aftertouch, 1: Channel Aftertouch, 2: CC defined in #125; a query answers 3 for it unless that CC is 1)
 | 140  | 0-128 | Split Right MIDI CC For Fader 1 (0-127: CC, 128: Channel Aftertouch) 
 | 141  | 0-128 | Split Right MIDI CC For Fader 2 (0-127: CC, 128: Channel Aftertouch) 
 | 142  | 0-128 | Split Right MIDI CC For Fader 3 (0-127: CC, 128: Channel Aftertouch) 
@@ -212,6 +213,7 @@ words, and the named values are written as `n: label` pairs in parentheses.
 | 164  | 1     | Split Right Sequencer Next Pattern
 | 165  | 0-3   | Split Right Sequencer Select Pattern Number
 | 166  | 1     | Split Right Sequencer Toggle Mute
+| 167  | 0-2   | Split Right Channel Aftertouch Source For Z (0: Last Touch, 1: First Touch, 2: Highest Pressure)
 | 200  | 0-1   | Global Split Active (0: Inactive, 1: Active)
 | 201  | 0-1   | Global Selected Split (0: Left Split, 1: Right Split)
 | 202  | 2-25  | Global Split Point Column
@@ -288,7 +290,21 @@ words, and the named values are written as `n: label` pairs in parentheses.
 | 273  | -     | Device Firmware Version (read-only, 240 for firmware 2.4.0)
 | 274  | -     | Device Firmware Build (read-only, 75 for the build the instrument shows as .075)
 | 275  | -     | Device Calibrated (0: No, 1: Yes), read-only
+| 276  | 0-1   | Global Note Left Out Of The Rows C (0: Played, 1: Left out)
+| 277  | 0-1   | Global Note Left Out Of The Rows C# (0: Played, 1: Left out)
+| 278  | 0-1   | Global Note Left Out Of The Rows D (0: Played, 1: Left out)
+| 279  | 0-1   | Global Note Left Out Of The Rows D# (0: Played, 1: Left out)
+| 280  | 0-1   | Global Note Left Out Of The Rows E (0: Played, 1: Left out)
+| 281  | 0-1   | Global Note Left Out Of The Rows F (0: Played, 1: Left out)
+| 282  | 0-1   | Global Note Left Out Of The Rows F# (0: Played, 1: Left out)
+| 283  | 0-1   | Global Note Left Out Of The Rows G (0: Played, 1: Left out)
+| 284  | 0-1   | Global Note Left Out Of The Rows G# (0: Played, 1: Left out)
+| 285  | 0-1   | Global Note Left Out Of The Rows A (0: Played, 1: Left out)
+| 286  | 0-1   | Global Note Left Out Of The Rows A# (0: Played, 1: Left out)
+| 287  | 0-1   | Global Note Left Out Of The Rows B (0: Played, 1: Left out)
 | 299  | any   | Send the current value of a particular NRPN configuration parameter, when possible, on the channel of the query
+
+NRPNs 276 to 287 leave notes out of the rows of the active Note Lights preset, as holding its note in the Note Lights settings does. They do nothing while a custom light pattern is active, and never leave out the last note that's still played. While notes are left out, the row offsets of NRPNs 227 and 253 count notes of the scale instead of semitones, except that an octave stays an octave, and No Overlap, Guitar and inverted Guitar keep chromatic rows.
 
 Color Values
 ============

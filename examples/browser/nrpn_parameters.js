@@ -1077,10 +1077,10 @@ limitations under the License.
           },
           {
             "value": 2,
-            "label": "CC defined in #25"
+            "label": "CC defined in #25; a query answers 3 for it unless that CC is 1"
           }
         ],
-        "description": "Split Left MIDI Expression For Y (0: Poly Aftertouch, 1: Channel Aftertouch, 2: CC defined in #25)"
+        "description": "Split Left MIDI Expression For Y (0: Poly Aftertouch, 1: Channel Aftertouch, 2: CC defined in #25; a query answers 3 for it unless that CC is 1)"
       },
       {
         "number": 40,
@@ -1428,6 +1428,29 @@ limitations under the License.
         "min": 1,
         "max": 1,
         "description": "Split Left Sequencer Toggle Mute"
+      },
+      {
+        "number": 67,
+        "group": "Split Left",
+        "name": "Channel Aftertouch Source For Z",
+        "kind": "enum",
+        "min": 0,
+        "max": 2,
+        "options": [
+          {
+            "value": 0,
+            "label": "Last Touch"
+          },
+          {
+            "value": 1,
+            "label": "First Touch"
+          },
+          {
+            "value": 2,
+            "label": "Highest Pressure"
+          }
+        ],
+        "description": "Split Left Channel Aftertouch Source For Z (0: Last Touch, 1: First Touch, 2: Highest Pressure)"
       },
       {
         "number": 100,
@@ -2480,10 +2503,10 @@ limitations under the License.
           },
           {
             "value": 2,
-            "label": "CC defined in #125"
+            "label": "CC defined in #125; a query answers 3 for it unless that CC is 1"
           }
         ],
-        "description": "Split Right MIDI Expression For Y (0: Poly Aftertouch, 1: Channel Aftertouch, 2: CC defined in #125)"
+        "description": "Split Right MIDI Expression For Y (0: Poly Aftertouch, 1: Channel Aftertouch, 2: CC defined in #125; a query answers 3 for it unless that CC is 1)"
       },
       {
         "number": 140,
@@ -2831,6 +2854,29 @@ limitations under the License.
         "min": 1,
         "max": 1,
         "description": "Split Right Sequencer Toggle Mute"
+      },
+      {
+        "number": 167,
+        "group": "Split Right",
+        "name": "Channel Aftertouch Source For Z",
+        "kind": "enum",
+        "min": 0,
+        "max": 2,
+        "options": [
+          {
+            "value": 0,
+            "label": "Last Touch"
+          },
+          {
+            "value": 1,
+            "label": "First Touch"
+          },
+          {
+            "value": 2,
+            "label": "Highest Pressure"
+          }
+        ],
+        "description": "Split Right Channel Aftertouch Source For Z (0: Last Touch, 1: First Touch, 2: Highest Pressure)"
       },
       {
         "number": 200,
@@ -4421,6 +4467,234 @@ limitations under the License.
         ],
         "note": "(0: No, 1: Yes), read-only",
         "description": "Device Calibrated (0: No, 1: Yes), read-only"
+      },
+      {
+        "number": 276,
+        "group": "Global",
+        "name": "Note Left Out Of The Rows C",
+        "kind": "toggle",
+        "min": 0,
+        "max": 1,
+        "options": [
+          {
+            "value": 0,
+            "label": "Played"
+          },
+          {
+            "value": 1,
+            "label": "Left out"
+          }
+        ],
+        "description": "Global Note Left Out Of The Rows C (0: Played, 1: Left out)"
+      },
+      {
+        "number": 277,
+        "group": "Global",
+        "name": "Note Left Out Of The Rows C#",
+        "kind": "toggle",
+        "min": 0,
+        "max": 1,
+        "options": [
+          {
+            "value": 0,
+            "label": "Played"
+          },
+          {
+            "value": 1,
+            "label": "Left out"
+          }
+        ],
+        "description": "Global Note Left Out Of The Rows C# (0: Played, 1: Left out)"
+      },
+      {
+        "number": 278,
+        "group": "Global",
+        "name": "Note Left Out Of The Rows D",
+        "kind": "toggle",
+        "min": 0,
+        "max": 1,
+        "options": [
+          {
+            "value": 0,
+            "label": "Played"
+          },
+          {
+            "value": 1,
+            "label": "Left out"
+          }
+        ],
+        "description": "Global Note Left Out Of The Rows D (0: Played, 1: Left out)"
+      },
+      {
+        "number": 279,
+        "group": "Global",
+        "name": "Note Left Out Of The Rows D#",
+        "kind": "toggle",
+        "min": 0,
+        "max": 1,
+        "options": [
+          {
+            "value": 0,
+            "label": "Played"
+          },
+          {
+            "value": 1,
+            "label": "Left out"
+          }
+        ],
+        "description": "Global Note Left Out Of The Rows D# (0: Played, 1: Left out)"
+      },
+      {
+        "number": 280,
+        "group": "Global",
+        "name": "Note Left Out Of The Rows E",
+        "kind": "toggle",
+        "min": 0,
+        "max": 1,
+        "options": [
+          {
+            "value": 0,
+            "label": "Played"
+          },
+          {
+            "value": 1,
+            "label": "Left out"
+          }
+        ],
+        "description": "Global Note Left Out Of The Rows E (0: Played, 1: Left out)"
+      },
+      {
+        "number": 281,
+        "group": "Global",
+        "name": "Note Left Out Of The Rows F",
+        "kind": "toggle",
+        "min": 0,
+        "max": 1,
+        "options": [
+          {
+            "value": 0,
+            "label": "Played"
+          },
+          {
+            "value": 1,
+            "label": "Left out"
+          }
+        ],
+        "description": "Global Note Left Out Of The Rows F (0: Played, 1: Left out)"
+      },
+      {
+        "number": 282,
+        "group": "Global",
+        "name": "Note Left Out Of The Rows F#",
+        "kind": "toggle",
+        "min": 0,
+        "max": 1,
+        "options": [
+          {
+            "value": 0,
+            "label": "Played"
+          },
+          {
+            "value": 1,
+            "label": "Left out"
+          }
+        ],
+        "description": "Global Note Left Out Of The Rows F# (0: Played, 1: Left out)"
+      },
+      {
+        "number": 283,
+        "group": "Global",
+        "name": "Note Left Out Of The Rows G",
+        "kind": "toggle",
+        "min": 0,
+        "max": 1,
+        "options": [
+          {
+            "value": 0,
+            "label": "Played"
+          },
+          {
+            "value": 1,
+            "label": "Left out"
+          }
+        ],
+        "description": "Global Note Left Out Of The Rows G (0: Played, 1: Left out)"
+      },
+      {
+        "number": 284,
+        "group": "Global",
+        "name": "Note Left Out Of The Rows G#",
+        "kind": "toggle",
+        "min": 0,
+        "max": 1,
+        "options": [
+          {
+            "value": 0,
+            "label": "Played"
+          },
+          {
+            "value": 1,
+            "label": "Left out"
+          }
+        ],
+        "description": "Global Note Left Out Of The Rows G# (0: Played, 1: Left out)"
+      },
+      {
+        "number": 285,
+        "group": "Global",
+        "name": "Note Left Out Of The Rows A",
+        "kind": "toggle",
+        "min": 0,
+        "max": 1,
+        "options": [
+          {
+            "value": 0,
+            "label": "Played"
+          },
+          {
+            "value": 1,
+            "label": "Left out"
+          }
+        ],
+        "description": "Global Note Left Out Of The Rows A (0: Played, 1: Left out)"
+      },
+      {
+        "number": 286,
+        "group": "Global",
+        "name": "Note Left Out Of The Rows A#",
+        "kind": "toggle",
+        "min": 0,
+        "max": 1,
+        "options": [
+          {
+            "value": 0,
+            "label": "Played"
+          },
+          {
+            "value": 1,
+            "label": "Left out"
+          }
+        ],
+        "description": "Global Note Left Out Of The Rows A# (0: Played, 1: Left out)"
+      },
+      {
+        "number": 287,
+        "group": "Global",
+        "name": "Note Left Out Of The Rows B",
+        "kind": "toggle",
+        "min": 0,
+        "max": 1,
+        "options": [
+          {
+            "value": 0,
+            "label": "Played"
+          },
+          {
+            "value": 1,
+            "label": "Left out"
+          }
+        ],
+        "description": "Global Note Left Out Of The Rows B (0: Played, 1: Left out)"
       }
     ],
     "tables": {

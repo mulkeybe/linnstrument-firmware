@@ -18,8 +18,17 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 
-set(JUCE_VERSION_TAG 9.0.5)
+set(JUCE_VERSION_TAG 9.0.6)
 set(JUCE_PATH "" CACHE PATH "A local JUCE checkout to use instead of fetching ${JUCE_VERSION_TAG}")
+# a checkout of another version, as one fetched before the tag moved on, is fetched again instead
+if(JUCE_PATH)
+  file(STRINGS ${JUCE_PATH}/CMakeLists.txt juce_project REGEX "project\\(JUCE VERSION")
+  string(REGEX MATCH "[0-9]+\\.[0-9]+\\.[0-9]+" juce_found "${juce_project}")
+  if(NOT juce_found STREQUAL JUCE_VERSION_TAG)
+    message(STATUS "JUCE in ${JUCE_PATH} is ${juce_found}, not ${JUCE_VERSION_TAG}, which is fetched instead")
+    set(JUCE_PATH "")
+  endif()
+endif()
 if(JUCE_PATH)
   add_subdirectory(${JUCE_PATH} juce)
 else()
@@ -65,6 +74,7 @@ juce_add_binary_data(VirtualLinnStrumentData SOURCES
 
 target_sources(VirtualLinnStrument PRIVATE
   Source/Main.cpp
+  Source/Choices.cpp
   Source/MainComponent.cpp
   Source/Surface.cpp
   Source/TouchTracker.cpp
@@ -98,6 +108,7 @@ juce_generate_juce_header(VirtualTests)
 add_dependencies(VirtualTests MergedSketch BuildInfo)
 target_sources(VirtualTests PRIVATE
   Tests/VirtualTests.cpp
+  Source/Choices.cpp
   Source/Surface.cpp
   Source/TouchTracker.cpp
   Source/Engine.cpp

@@ -172,13 +172,14 @@ so a session that cannot see the screen still can. `--script FILE` (or `-` for
 stdin) reads text commands instead, the way to drive it from a terminal:
 `press COL ROW [X Y [Z]]`, `move`, `release`, `slide COL ROW TOCOL [Y]` (a
 held touch into the next cell of its row, as a finger slides), `tap`, `foot`,
-`leds` (the lights as `ROW: c c c ...` lines from the top row down, 0 off, 7
-black), `view` (what part of the instrument the window shows),
-`status`, `send BYTES` (MIDI into the firmware, in hex), `received [SECONDS]`
-(the MIDI it sent since the last call), `screenshot FILE [SCALE]`, `model`,
-`sleep SECONDS`, `quit`. Each answers with its output and `ok`. Touches made
-this way go through the real firmware, so they produce the same MIDI an
-instrument would. The simplest way in from a session is the MCP server:
+`headings [on|off]` (the front panel's printed headings), `leds` (the lights
+as `ROW: c c c ...` lines from the top row down, 0 off, 7 black), `view` (what
+part of the instrument the window shows), `status`, `send BYTES` (MIDI into
+the firmware, in hex), `received [SECONDS]` (the MIDI it sent since the last
+call), `screenshot FILE [SCALE]`, `model`, `sleep SECONDS`, `quit`. Each
+answers with its output and `ok`. Touches made this way go through the real
+firmware, so they produce the same MIDI an instrument would. The simplest way
+in from a session is the MCP server:
 `go run ./tools/linnstrument mcp` serves the app over stdio with those
 commands as tools and screenshots as images, and `.mcp.json` registers it as
 `virtual-linnstrument`, so the tools are there in Claude Code once the app is
@@ -196,7 +197,7 @@ one instance runs at a time (a second launch exits and the first ignores its
 arguments). `tools/virtual/build-release.sh 2.3.4` builds the app from that
 release's firmware instead, the way to see what customers' units do with a
 page or a MIDI script before asking the person to try. The first build fetches
-JUCE 9.0.5 and takes a few minutes, and later builds re-merge the sketch only
+JUCE 9.0.6 and takes a few minutes, and later builds re-merge the sketch only
 when a firmware file changed. `tools/virtual/README.md` has the details and
 the limits: its touches are idealised and its timing isn't the instrument's,
 so it settles lights, screens and MIDI but never feel, velocity or latency,
@@ -451,7 +452,7 @@ Rules that follow:
 All persistent state lives in the `Configuration` struct (device, global and
 per-split settings, presets, sequencer project), stored in the Due's flash via
 `DueFlashStorage` and exchanged with the updater over serial during upgrades.
-The layout is versioned by `Device.version` (currently 17). On upgrade the
+The layout is versioned by `Device.version` (currently 18). On upgrade the
 firmware receives the old blob and converts it through
 `upgradeConfigurationSettings()` in `ls_extstorage.ino`, which selects a
 converter by version number and then checks `confSize ==
@@ -463,24 +464,26 @@ Changing any field of `DeviceSettings`, `GlobalSettings`, `SplitSettings` or
 `ls_extstorage.ino`:
 
 1. Snapshot the struct you are changing as it is now, under the next number of
-   its own series (`DeviceSettingsV13`, `GlobalSettingsV10`, `SplitSettingsV8`,
-   `PresetSettingsV12`). The series are independent of each other and of
+   its own series (`DeviceSettingsV13`, `GlobalSettingsV11`, `SplitSettingsV9`,
+   `PresetSettingsV13`). The series are independent of each other and of
    `Device.version`.
 2. Repoint every older snapshot that still names the live type to the new
-   snapshot. `ConfigurationV16` for example holds a live `DeviceSettings`,
+   snapshot. `ConfigurationV17` for example holds a live `DeviceSettings`,
    which is only correct while `DeviceSettings` is unchanged.
-3. Add `ConfigurationV17`, the layout version 17 had, built from snapshots.
-4. Write `copyConfigurationV17()` mapping it onto the live `Configuration`,
-   give the new field its default there, and give it a default in
+3. Add `ConfigurationV18`, the layout version 18 had, built from snapshots.
+4. Write `copyConfigurationV18()` mapping it onto the live `Configuration`,
+   give the new field its default there and in every older
+   `copySplitSettingsVN()` (or its series' equivalent), since each of them
+   writes into the live struct field by field, and give it a default in
    `initializeDeviceSettings()` or `initializePresetSettings()` in
    `ls_settings.ino` as well.
-5. In `upgradeConfigurationSettings()`, make `case 17` use
-   `sizeof(ConfigurationV17)` and `copyConfigurationV17`, and add `case 18`
+5. In `upgradeConfigurationSettings()`, make `case 18` use
+   `sizeof(ConfigurationV18)` and `copyConfigurationV18`, and add `case 19`
    with the plain `memcpy` the newest version gets.
-6. Set `Device.version = 18` in `initializeDeviceSettings()`.
+6. Set `Device.version = 19` in `initializeDeviceSettings()`.
 7. If the setting should be reachable over MIDI, add the NRPN in `ls_midi.ino`
    and document it in `midi.md`.
-8. Add `upgrade_from_v17` to `tests/test_upgrade.cpp`, which already upgrades
+8. Add `upgrade_from_v18` to `tests/test_upgrade.cpp`, which already upgrades
    a blob of every earlier layout and checks that planted values arrive, and
    give it a mutation line.
 
