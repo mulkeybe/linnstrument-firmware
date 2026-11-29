@@ -1493,6 +1493,9 @@ void handlePerSplitSettingNewTouch() {
             Split[Global.currentPerSplit].ccFaders = false;
             setSplitSequencerEnabled(Global.currentPerSplit, false);
           }
+          else {
+            noteTouchMapping[Global.currentPerSplit].clearOrderHistory();
+          }
           randomSeed(analogRead(0));
           break;
         case 6:
@@ -1503,6 +1506,7 @@ void handlePerSplitSettingNewTouch() {
           if (Split[Global.currentPerSplit].strum) {
             Split[RIGHT - Global.currentPerSplit].strum = false; // there can only be one strum split
             Split[Global.currentPerSplit].arpeggiator = false;
+            noteTouchMapping[Global.currentPerSplit].clearOrderHistory();
             Split[Global.currentPerSplit].ccFaders = false;
             setSplitSequencerEnabled(Global.currentPerSplit, false);
           }
@@ -1513,6 +1517,7 @@ void handlePerSplitSettingNewTouch() {
           if (Split[Global.currentPerSplit].sequencer) {
             Split[Global.currentPerSplit].strum = false;
             Split[Global.currentPerSplit].arpeggiator = false;
+            noteTouchMapping[Global.currentPerSplit].clearOrderHistory();
             Split[Global.currentPerSplit].ccFaders = false;
           }
           break;
@@ -1818,6 +1823,7 @@ void handlePerSplitSettingRelease() {
             Split[Global.currentPerSplit].ccFaders = !Split[Global.currentPerSplit].ccFaders;
             if (Split[Global.currentPerSplit].ccFaders) {
               Split[Global.currentPerSplit].arpeggiator = false;
+              noteTouchMapping[Global.currentPerSplit].clearOrderHistory();
               Split[Global.currentPerSplit].strum = false;
               setSplitSequencerEnabled(Global.currentPerSplit, false);
             }
@@ -2885,6 +2891,9 @@ void handleGlobalSettingNewTouch() {
             if (cell(sensorCol, 1).touched != untouchedCell) {
               Global.arpDirection = ArpUpDown;
             }
+            else if (cell(sensorCol, 2).touched != untouchedCell) {
+              Global.arpDirection = ArpOrder;
+            }
             else {
               Global.arpDirection = ArpDown;
             }
@@ -2898,7 +2907,8 @@ void handleGlobalSettingNewTouch() {
             }
             break;
           case 2:
-            Global.arpDirection = ArpRandom;
+            Global.arpDirection = cell(sensorCol, 0).touched != untouchedCell
+                ? ArpOrder : ArpRandom;
             break;
           case 3:
             Global.arpDirection = ArpReplayAll;

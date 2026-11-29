@@ -90,12 +90,18 @@ void NoteTouchMapping::initialize(byte mappedSplit) {
   firstChannel = -1;
   lastNote = -1;
   lastChannel = -1;
+  orderFirstNote = -1;
+  orderFirstChannel = -1;
+  orderLastNote = -1;
+  orderLastChannel = -1;
   for (byte c = 0; c < 16; ++c) {
     for (byte n = 0; n < 128; ++n) {
       mapping[n][c].colRow = 0;
       mapping[n][c].nextNote = -1;
       mapping[n][c].previousNote = -1;
       mapping[n][c].nextPreviousChannel = 0;
+      mapping[n][c].orderNextNote = -1;
+      mapping[n][c].orderNextChannel = 0;
     }
     performContinuousTasks();
   }
@@ -105,12 +111,101 @@ void NoteTouchMapping::initialize(byte mappedSplit) {
   performContinuousTasks();
 }
 
+void NoteTouchMapping::clearOrderHistory() {
+  signed char entryNote = orderFirstNote;
+  signed char entryChannel = orderFirstChannel;
+  while (entryNote != -1) {
+    NoteEntry& entry = mapping[entryNote][entryChannel - 1];
+    signed char nextNote = entry.orderNextNote;
+    signed char nextChannel = entry.orderNextChannel;
+    entry.orderNextNote = -1;
+    entry.orderNextChannel = 0;
+    entryNote = nextNote;
+    entryChannel = nextChannel;
+  }
+  orderFirstNote = -1;
+  orderFirstChannel = -1;
+  orderLastNote = -1;
+  orderLastChannel = -1;
+}
+
+boolean NoteTouchMapping::hasOrderNote(signed char noteNum, signed char noteChannel) {
+  signed char entryNote = orderFirstNote;
+  signed char entryChannel = orderFirstChannel;
+  while (entryNote != -1) {
+    if (entryNote == noteNum && entryChannel == noteChannel) {
+      return true;
+    }
+    NoteEntry& entry = mapping[entryNote][entryChannel - 1];
+    entryNote = entry.orderNextNote;
+    entryChannel = entry.orderNextChannel;
+  }
+  return false;
+}
+
+void NoteTouchMapping::appendOrderNote(signed char noteNum, signed char noteChannel) {
+  if (hasOrderNote(noteNum, noteChannel)) {
+    return;
+  }
+
+  NoteEntry& entry = mapping[noteNum][noteChannel - 1];
+  entry.orderNextNote = -1;
+  entry.orderNextChannel = 0;
+  if (orderLastNote == -1) {
+    orderFirstNote = noteNum;
+    orderFirstChannel = noteChannel;
+  }
+  else {
+    NoteEntry& lastEntry = mapping[orderLastNote][orderLastChannel - 1];
+    lastEntry.orderNextNote = noteNum;
+    lastEntry.orderNextChannel = noteChannel;
+  }
+  orderLastNote = noteNum;
+  orderLastChannel = noteChannel;
+}
+
+void NoteTouchMapping::removeOrderNote(signed char noteNum, signed char noteChannel) {
+  signed char previousNote = -1;
+  signed char previousChannel = -1;
+  signed char entryNote = orderFirstNote;
+  signed char entryChannel = orderFirstChannel;
+  while (entryNote != -1) {
+    NoteEntry& entry = mapping[entryNote][entryChannel - 1];
+    signed char nextNote = entry.orderNextNote;
+    signed char nextChannel = entry.orderNextChannel;
+    if (entryNote == noteNum && entryChannel == noteChannel) {
+      if (previousNote == -1) {
+        orderFirstNote = nextNote;
+        orderFirstChannel = nextNote == -1 ? -1 : nextChannel;
+      }
+      else {
+        NoteEntry& previousEntry = mapping[previousNote][previousChannel - 1];
+        previousEntry.orderNextNote = nextNote;
+        previousEntry.orderNextChannel = nextNote == -1 ? 0 : nextChannel;
+      }
+      if (orderLastNote == noteNum && orderLastChannel == noteChannel) {
+        orderLastNote = previousNote;
+        orderLastChannel = previousChannel;
+      }
+      entry.orderNextNote = -1;
+      entry.orderNextChannel = 0;
+      return;
+    }
+    previousNote = entryNote;
+    previousChannel = entryChannel;
+    entryNote = nextNote;
+    entryChannel = nextChannel;
+  }
+}
+
 void NoteTouchMapping::releaseLatched() {
   DEBUGPRINT((1,"releaseLatched"));
   DEBUGPRINT((1,"\n"));
 
   signed char entryNote = firstNote;
   signed char entryChannel = firstChannel;
+  boolean releasedNote = false;
+  boolean releasedPlayingNote = false;
   while (entryNote != -1) {
     NoteEntry& entry = mapping[entryNote][entryChannel-1];
     signed char nextNote = entry.getNextNote();
@@ -118,6 +213,10 @@ void NoteTouchMapping::releaseLatched() {
 
     TouchInfo* entry_cell = &cell(entry.getCol(), entry.getRow());
     if (entry_cell->touched != touchedCell || entry_cell->note != entryNote || entry_cell->channel != entryChannel) {
+      if (playingArpNote[split] == entryNote && playingArpChannel[split] == entryChannel) {
+        releasedPlayingNote = true;
+      }
+      removeOrderNote(entryNote, entryChannel);
       if (isArpeggiatorEnabled(split)) {
         handleArpeggiatorNoteOff(split, entryNote, entryChannel);
       }
@@ -125,10 +224,23 @@ void NoteTouchMapping::releaseLatched() {
         midiSendNoteOffWithVelocity(split, entryNote, entry_cell->velocity, entryChannel);
       }
       noteOff(entryNote, entryChannel);
+      releasedNote = true;
     }
 
     entryNote = nextNote;
     entryChannel = nextChannel;
+  }
+
+  if (releasedNote && Global.arpDirection == ArpOrder) {
+    stepArpNote[split] = -1;
+    stepArpChannel[split] = -1;
+    arpOctaveState[split] = 0;
+    lastArpStepOdd[split] = false;
+    arpUpDownState[split] = ArpUp;
+    if (releasedPlayingNote) {
+      playingArpNote[split] = -1;
+      playingArpChannel[split] = -1;
+    }
   }
 }
 
@@ -236,6 +348,12 @@ void NoteTouchMapping::noteOn(signed char noteNum, signed char noteChannel, byte
 
   mapping[noteNum][channel].setColRow(col, row);
 
+  // Ordinary note-off leaves Order entries in the sequence. Legato/Latch
+  // replacement removes them through releaseLatched().
+  if (isArpeggiatorEnabled(split)) {
+    appendOrderNote(noteNum, noteChannel);
+  }
+
   // this note on is the same as the currently playing note, restore the arp step to this note
   if (!isSwitchLegatoPressed(split) && !isSwitchLatchPressed(split)) {
     if (playingArpNote[split] == noteNum && playingArpChannel[split] == noteChannel) {
@@ -320,10 +438,20 @@ void NoteTouchMapping::noteOff(signed char noteNum, signed char noteChannel) {
       }
     }
 
-    // reset all the data of this note entry
+    // Keep the last velocity for released notes in the Order history. The
+    // pitch-sorted links are no longer needed once this touch leaves that chain.
+    boolean keepInOrder = hasOrderNote(noteNum, noteChannel);
+    byte retainedVelocity = 0;
+    if (keepInOrder) {
+      TouchInfo* releasedCell = &cell(mapping[noteNum][channel].getCol(),
+                                      mapping[noteNum][channel].getRow());
+      retainedVelocity = releasedCell->velocity;
+    }
+
+    // reset the active-touch data while preserving the independent Order link
     mapping[noteNum][channel].colRow = 0;
     mapping[noteNum][channel].nextNote = -1;
-    mapping[noteNum][channel].previousNote = -1;
+    mapping[noteNum][channel].previousNote = keepInOrder ? retainedVelocity : -1;
     mapping[noteNum][channel].nextPreviousChannel = 0;
   }
 

@@ -88,8 +88,11 @@ void handleArpeggiatorNoteOff(byte split, byte notenum, byte channel) {
     midiSendNoteOff(split, getArpeggiatorNote(split, notenum), channel);
   }
 
-  // reset state when no notes are played at all anymore
-  if (noteTouchMapping[split].noteCount == 0) {
+  // In Order mode, released notes remain in the sequence, so keep its step
+  // position even after every key has been lifted.
+  if (noteTouchMapping[split].noteCount == 0 &&
+      !(Global.arpDirection == ArpOrder &&
+        noteTouchMapping[split].orderFirstNote != -1)) {
     resetArpeggiatorState(split);
   }
 }
@@ -97,6 +100,7 @@ void handleArpeggiatorNoteOff(byte split, byte notenum, byte channel) {
 void turnArpeggiatorOff(byte split) {
   sendArpeggiatorStepMidiOff(split);
   resetArpeggiatorState( split);
+  noteTouchMapping[split].clearOrderHistory();
 }
 
 void sendArpeggiatorStepMidiOff(byte split) {
@@ -281,7 +285,9 @@ void advanceArpeggiatorForSplit(byte split) {
   }
   // handle single note sequences
   else {
-    if (noteTouchMapping[split].noteCount > 0) {
+    if (noteTouchMapping[split].noteCount > 0 ||
+        (Global.arpDirection == ArpOrder &&
+         noteTouchMapping[split].orderFirstNote != -1)) {
 
       switch (Global.arpDirection) {
 
@@ -479,6 +485,30 @@ void advanceArpeggiatorForSplit(byte split) {
           break;
         }
 
+        // sequence steps in the order notes were pressed
+        case ArpOrder:
+        {
+          if (stepArpNote[split] == -1) {
+            arpNote = noteTouchMapping[split].orderFirstNote;
+            arpChannel = noteTouchMapping[split].orderFirstChannel;
+          }
+          else {
+            NoteEntry* stepEntry = noteTouchMapping[split].getNoteEntry(stepArpNote[split], stepArpChannel[split]);
+            if (stepEntry != NULL) {
+              arpNote = stepEntry->orderNextNote;
+              arpChannel = stepEntry->orderNextChannel;
+            }
+            if (arpNote == -1) {
+              arpNote = noteTouchMapping[split].orderFirstNote;
+              arpChannel = noteTouchMapping[split].orderFirstChannel;
+              if (++arpOctaveState[split] > Global.arpOctave) {
+                arpOctaveState[split] = 0;
+              }
+            }
+          }
+          break;
+        }
+
         case ArpReplayAll:
           // handled above, at the beginning of the function
           break;
@@ -502,11 +532,15 @@ void advanceArpeggiatorForSplit(byte split) {
         else {
           // after the initial velocity, new velocity values are continuously being calculated simply based
           // on the Z data so that velocity can change during the arpeggiation
-          TouchInfo* entry_cell = &cell(entry->getCol(), entry->getRow());
-          if (entry_cell->touched == touchedCell) {
-            entry_cell->velocity = calcPreferredVelocity(entry_cell->velocityZ);      
+          byte velocity = (byte)entry->previousNote;
+          if (entry->hasTouch()) {
+            TouchInfo* entry_cell = &cell(entry->getCol(), entry->getRow());
+            if (entry_cell->touched == touchedCell) {
+              entry_cell->velocity = calcPreferredVelocity(entry_cell->velocityZ);
+            }
+            velocity = entry_cell->velocity;
           }
-          midiSendNoteOn(split, getArpeggiatorNote(split, arpNote), entry_cell->velocity, arpChannel);
+          midiSendNoteOn(split, getArpeggiatorNote(split, arpNote), velocity, arpChannel);
         }
       }
 

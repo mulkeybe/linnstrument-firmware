@@ -1855,6 +1855,10 @@ void paintGlobalSettingsDisplay() {
       case ArpRandom:
         setLed(12, 2, COLOR_GREEN, cellOn);
         break;
+      case ArpOrder:
+        setLed(12, 0, COLOR_GREEN, cellOn);
+        setLed(12, 2, COLOR_GREEN, cellOn);
+        break;
       case ArpReplayAll:
         setLed(12, 3, COLOR_GREEN, cellOn);
         break;

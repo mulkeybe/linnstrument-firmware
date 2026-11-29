@@ -404,6 +404,8 @@ struct NoteEntry {
   signed char nextNote;
   signed char previousNote;
   byte nextPreviousChannel;
+  signed char orderNextNote;
+  byte orderNextChannel;
 
   inline boolean hasColRow(byte, byte);
   inline void setColRow(byte, byte);
@@ -420,6 +422,10 @@ struct NoteEntry {
 };
 struct NoteTouchMapping {
   void initialize(byte mappedSplit);                         // initialize the mapping data
+  void clearOrderHistory();                                  // forget notes retained for Order mode
+  boolean hasOrderNote(signed char, signed char);              // check whether a note is already in the press-order history
+  void appendOrderNote(signed char, signed char);              // add a new note to the press-order history
+  void removeOrderNote(signed char, signed char);               // remove a note cleared by Legato or Latch
   void releaseLatched();                                     // release all the note mappings that are latched and have no real active touch
   void noteOn(signed char, signed char, byte, byte);         // register the cell for which a note was turned on
   void noteOff(signed char, signed char);                    // turn off a note
@@ -437,6 +443,10 @@ struct NoteTouchMapping {
   signed char firstChannel;
   signed char lastNote;
   signed char lastChannel;
+  signed char orderFirstNote;
+  signed char orderFirstChannel;
+  signed char orderLastNote;
+  signed char orderLastChannel;
   NoteEntry mapping[128][16];
 };
 NoteTouchMapping noteTouchMapping[NUMSPLITS];
@@ -768,7 +778,8 @@ enum ArpeggiatorDirection {
   ArpDown,
   ArpUpDown,
   ArpRandom,
-  ArpReplayAll
+  ArpReplayAll,
+  ArpOrder
 };
 
 enum SustainBehavior {

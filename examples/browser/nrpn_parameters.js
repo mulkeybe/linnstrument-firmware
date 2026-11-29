@@ -3867,7 +3867,7 @@ limitations under the License.
         "name": "Arp Direction",
         "kind": "enum",
         "min": 0,
-        "max": 4,
+        "max": 5,
         "options": [
           {
             "value": 0,
@@ -3887,10 +3887,14 @@ limitations under the License.
           },
           {
             "value": 4,
+            "label": "Order"
+          },
+          {
+            "value": 5,
             "label": "Replay All"
           }
         ],
-        "description": "Global Arp Direction (0: Up, 1: Down, 2: Up Down, 3: Random, 4: Replay All)"
+        "description": "Global Arp Direction (0: Up, 1: Down, 2: Up Down, 3: Random, 4: Order, 5: Replay All)"
       },
       {
         "number": 236,

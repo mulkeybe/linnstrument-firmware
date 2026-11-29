@@ -934,6 +934,9 @@ void receivedNrpn(int parameter, int value, int channel) {
             setSplitSequencerEnabled(split, true);
             break;
         }
+        if (!Split[split].arpeggiator) {
+          noteTouchMapping[split].clearOrderHistory();
+        }
       }
       break;
     // Split Octave
@@ -1251,8 +1254,10 @@ void receivedNrpn(int parameter, int value, int channel) {
       break;
     // Global Arp Direction
     case 235:
-      if (inRange(value, 0, 4)) {
-        Global.arpDirection = (ArpeggiatorDirection)value;
+      if (inRange(value, 0, 5)) {
+        Global.arpDirection = value == 4 ? ArpOrder
+            : value == 5 ? ArpReplayAll
+            : (ArpeggiatorDirection)value;
       }
       break;
     // Global Arp Tempo Note Value
@@ -1737,7 +1742,9 @@ void sendNrpnParameter(int parameter, int channel) {
       value = Global.midiIO;
       break;
     case 235:
-      value = Global.arpDirection;
+      value = Global.arpDirection == ArpOrder ? 4
+          : Global.arpDirection == ArpReplayAll ? 5
+          : Global.arpDirection;
       break;
     case 236:
       // Convert the internal rate to the ordered MIDI value.
